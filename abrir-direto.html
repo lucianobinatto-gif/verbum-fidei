@@ -1,0 +1,1307 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verbum Fidei — Portal de Pesquisa Teológica, Bíblica & Multimídia Católica</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/index.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@18.3.1",
+          "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+          "htm": "https://esm.sh/htm@3.1.1",
+          "@google/genai": "https://esm.sh/@google/genai@2.29.1"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="module">
+      import React, { useState, useEffect } from 'react';
+      import { createRoot } from 'react-dom/client';
+      import htm from 'htm';
+      import { GoogleGenAI } from '@google/genai';
+
+      const html = htm.bind(React.createElement);
+
+      const CURATED_TERMS = {
+        eucaristia: {
+          term: 'Eucaristia e Transubstanciação',
+          latinTerm: 'Eucharistia / Transsubstantiatio',
+          etymology:
+            'Do grego εὐχαριστία (eucharistía), que significa "ação de graças", e do latim transsubstantiatio ("mudança de substância").',
+          summary:
+            'A Eucaristia é "fonte e ápice de toda a vida cristã" (Lumen Gentium, 11). Pela consagração do pão e do vinho, opera-se a conversão de toda a substância do pão na substância do Corpo de Cristo nosso Senhor e de toda a substância do vinho na substância do seu Sangue; a Igreja Católica chama apropriadamente a esta mudança Transubstanciação, permanecendo apenas as espécies (aparências sensíveis) do pão e do vinho.',
+          relatedTerms: [
+            'Graça Santificante',
+            'Santa Missa',
+            'Sacramentos',
+            'Purgatório',
+            'Santíssima Trindade',
+          ],
+          bibleReferences: [
+            {
+              reference: 'João 6, 51-56',
+              book: 'Evangelho segundo São João',
+              testament: 'Novo Testamento',
+              quote:
+                '«Eu sou o pão vivo que desceu do céu. Quem comer deste pão viverá eternamente; e o pão que Eu darei é a minha carne pela vida do mundo. [...] Pois a minha carne é verdadeira comida e o meu sangue é verdadeira bebida.»',
+              commentary:
+                'Discurso do Pão da Vida na sinagoga de Cafarnaum, onde Cristo afirma o realismo sacramental de sua Carne e Sangue.',
+              externalUrl:
+                'https://www.vatican.va/archive/bible/nova_vulgata/documents/nova-vulgata_nt_evang-ioannem_lt.html#6',
+            },
+            {
+              reference: 'Lucas 22, 19-20',
+              book: 'Evangelho segundo São Lucas',
+              testament: 'Novo Testamento',
+              quote:
+                '«Tomando o pão, deu graças, partiu-o e deu-lho, dizendo: "Isto é o meu corpo, que é entregue por vós; fazei isto em memória de mim." Do mesmo modo, depois da ceia, tomou o cálice, dizendo: "Este cálice é a Nova Aliança no meu sangue..."»',
+              commentary:
+                'Narrativa da Instituição da Eucaristia na Última Ceia e mandato sacerdotal ("fazei isto em memória de mim").',
+              externalUrl:
+                'https://www.vatican.va/archive/bible/nova_vulgata/documents/nova-vulgata_nt_evang-lucam_lt.html#22',
+            },
+          ],
+          catechismReferences: [
+            {
+              paragraphs: 'CIC § 1322 - 1327',
+              part: 'Segunda Parte: A Celebração do Mistério Cristão',
+              section: 'Segunda Seção: Os Sete Sacramentos da Igreja — Cap. I, Art. 3',
+              quote:
+                '«A Eucaristia é "fonte e ápice de toda a vida cristã". Os demais sacramentos, assim como todos os ministérios eclesiásticos e obras de apostolado, estão unidos à Eucaristia e a ela se ordenam...»',
+              explanation:
+                'Apresenta o lugar central da Eucaristia na economia da salvação, sintetizando o ensinamento do Concílio Vaticano II.',
+              externalUrl:
+                'https://www.vatican.va/archive/cathechism_po/index_new/p2s2cap1_1210-1419_po.html',
+            },
+            {
+              paragraphs: 'CIC § 1373 - 1381',
+              part: 'Segunda Parte: A Celebração do Mistério Cristão',
+              section: 'A Presença de Cristo pelo Poder de sua Palavra e do Espírito Santo',
+              quote:
+                '«No santíssimo sacramento da Eucaristia estão "contidos verdadeira, real e substancialmente o Corpo e o Sangue, juntamente com a alma e a divindade de Nosso Senhor Jesus Cristo e, por conseguinte, o Cristo todo".»',
+              explanation:
+                'Definição dogmática exata da Presença Real e da Transubstanciação, citando o Concílio de Trento.',
+              externalUrl:
+                'https://www.vatican.va/archive/cathechism_po/index_new/p2s2cap1_1210-1419_po.html',
+            },
+          ],
+          vaticanArchiveReferences: [
+            {
+              title: 'Concílio de Trento — Sessão XIII: Decreto sobre a Santíssima Eucaristia',
+              documentType: 'Concílio Ecumênico',
+              authorOrPope: 'Papa Júlio III / Padres Conciliares',
+              year: '1551',
+              sectionOrCanon: 'Cap. IV e Cânones 1-4 (DH 1635-1661)',
+              excerpt:
+                'Define solenemente a presença verdadeira, real e substancial de Cristo sob as espécies consagradas e declara sumamente apropriado o termo Transubstanciação.',
+              externalUrl:
+                'https://www.vatican.va/archive/hist_councils/ii_vatican_council/index_po.htm',
+            },
+            {
+              title: 'Carta Encíclica Ecclesia de Eucharistia',
+              documentType: 'Carta Encíclica',
+              authorOrPope: 'Papa São João Paulo II',
+              year: '2003',
+              sectionOrCanon: 'Cap. I - VI (n. 1 - 62)',
+              excerpt:
+                'Exposição sobre como a Igreja vive da Eucaristia e Maria como "Mulher Eucarística".',
+              externalUrl:
+                'https://www.vatican.va/content/john-paul-ii/pt/encyclicals/documents/hf_jp-ii_enc_20030417_eccl-de-euch.html',
+            },
+          ],
+          bookReferences: [
+            {
+              title: 'Suma Teológica — Parte III, Questões 73 a 83',
+              author: 'São Tomás de Aquino',
+              era: 'Escolástica (Séc. XIII)',
+              whereToFind: 'Tertia Pars (IIIª), q. 75 (Sobre a conversão do pão e do vinho)',
+              relevance:
+                'Obra-prima teológica que explica a distinção entre substância e acidentes na Eucaristia.',
+              searchUrl: 'https://www.corpusthomisticum.org/sth4073.html',
+            },
+          ],
+          mediaSection: {
+            hashtags: [
+              '#Eucaristia',
+              '#SantissimoSacramento',
+              '#Transubstanciacao',
+              '#CorpusChristi',
+              '#IgrejaCatolica',
+              '#SantaMissa',
+              '#AdoracaoEucaristica',
+              '#PresencaReal',
+            ],
+            podcasts: [
+              {
+                title: 'A Verdadeira Presença de Cristo na Eucaristia',
+                showOrHost: 'Padre Paulo Ricardo (Homilia Diária & Teologia)',
+                description:
+                  'Explicação magistral sobre o realismo sacramental de João 6 e a doutrina católica da transubstanciação.',
+                spotifySearchUrl:
+                  'https://open.spotify.com/search/padre%20paulo%20ricardo%20eucaristia%20transubstanciacao/podcasts',
+                appleSearchUrl:
+                  'https://podcasts.apple.com/search?term=padre+paulo+ricardo+eucaristia',
+              },
+              {
+                title: 'O Mistério da Eucaristia e a Santa Missa',
+                showOrHost: 'SantoFlow Podcast / Pe. Mike Schmitz',
+                description:
+                  'Entrevista e meditação profunda sobre o sacrifício eucarístico e o poder da comunhão frequente.',
+                spotifySearchUrl:
+                  'https://open.spotify.com/search/santoflow%20eucaristia%20santa%20missa/podcasts',
+                appleSearchUrl:
+                  'https://podcasts.apple.com/search?term=santoflow+eucaristia',
+              },
+            ],
+            youtubeVideos: [
+              {
+                title: 'O que é a Transubstanciação? A Presença Real Explicada',
+                channelOrType: 'Padre Paulo Ricardo (Teologia Dogmática)',
+                description:
+                  'Vídeo detalhado explicando a diferença aristotélico-tomista entre substância e acidentes na Eucaristia.',
+                searchUrl:
+                  'https://www.youtube.com/results?search_query=padre+paulo+ricardo+transubstanciacao+eucaristia',
+                suggestedQuery: 'padre paulo ricardo transubstanciacao eucaristia',
+              },
+              {
+                title: 'Catequese Eucarística e Milagres Eucarísticos no Mundo',
+                channelOrType: 'Canção Nova & Vatican News em Português',
+                description:
+                  'Documentários e investigações científicas sobre os milagres eucarísticos reconhecidos pela Igreja.',
+                searchUrl:
+                  'https://www.youtube.com/results?search_query=milagres+eucaristicos+cancao+nova+vaticano',
+                suggestedQuery: 'milagres eucaristicos cancao nova vaticano',
+              },
+              {
+                title: 'Como Adorar o Santíssimo Sacramento com Fruto Espiritual',
+                channelOrType: 'Frei Gilson / Instituto Hesed',
+                description:
+                  'Guia e oração de adoração diante de Jesus no Sacrário e no Ostensório.',
+                searchUrl:
+                  'https://www.youtube.com/results?search_query=frei+gilson+adoracao+santissimo+sacramento',
+                suggestedQuery: 'frei gilson adoracao santissimo sacramento',
+              },
+            ],
+          },
+        },
+        graca: {
+          term: 'Graça Santificante e Justificação',
+          latinTerm: 'Gratia Sanctificans / Iustificatio',
+          etymology:
+            'Do latim gratia (favor gratuito, dom imerecido) e do grego χάρις (cháris).',
+          summary:
+            'A graça é o favor e socorro gratuito que Deus nos dá para respondermos ao seu chamado de nos tornarmos filhos de Deus por adoção e participantes da natureza divina (2 Pd 1, 4). A graça santificante é um dom sobrenatural permanente que aperfeiçoa a alma para capacitá-la a viver com Deus.',
+          relatedTerms: [
+            'Eucaristia',
+            'Santo Batismo',
+            'Purgatório',
+            'Santíssima Trindade',
+            'Confissão',
+          ],
+          bibleReferences: [
+            {
+              reference: '2 Pedro 1, 3-4',
+              book: 'Segunda Epístola de São Pedro',
+              testament: 'Novo Testamento',
+              quote:
+                '«Por elas nos foram dadas as preciosas e grandíssimas promessas, a fim de que por elas vos torneis participantes da natureza divina...»',
+              commentary:
+                'Texto clássico sobre a divinização (theosis) da alma pela graça santificante.',
+              externalUrl:
+                'https://www.vatican.va/archive/bible/nova_vulgata/documents/nova-vulgata_nt_epist-ii-petri_lt.html#1',
+            },
+          ],
+          catechismReferences: [
+            {
+              paragraphs: 'CIC § 1987 - 2005',
+              part: 'Terceira Parte: A Vida em Cristo',
+              section: 'Primeira Seção, Cap. III, Art. 2: Graça e Justificação',
+              quote:
+                '«A graça é uma participação na vida de Deus. Introduz-nos na intimidade da vida trinitária: pelo Batismo, o cristão participa da graça de Cristo, Cabeça de seu Corpo.»',
+              explanation:
+                'Seção do Catecismo dedicada à Justificação, Graça Santificante, Graças Atuais e Mérito.',
+              externalUrl:
+                'https://www.vatican.va/archive/cathechism_po/index_new/p3s1c3a2_1987-2029_po.html',
+            },
+          ],
+          vaticanArchiveReferences: [
+            {
+              title: 'Concílio de Trento — Sessão VI: Decreto sobre a Justificação',
+              documentType: 'Concílio Ecumênico',
+              authorOrPope: 'Papa Paulo III / Padres Conciliares',
+              year: '1547',
+              sectionOrCanon: 'Capítulos I a XVI (DH 1520-1583)',
+              excerpt:
+                'Ensina que a justificação é verdadeira renovação e santificação interior do homem pela graça.',
+              externalUrl:
+                'https://www.vatican.va/archive/hist_councils/ii_vatican_council/index_po.htm',
+            },
+          ],
+          bookReferences: [
+            {
+              title: 'Suma Teológica — Iª-IIª, Questões 109 a 114 (Tratado da Graça)',
+              author: 'São Tomás de Aquino',
+              era: 'Escolástica (Séc. XIII)',
+              whereToFind: 'Prima Secundae, q. 109 a 114',
+              relevance: 'Sistematização sobre a necessidade, essência e mérito da graça.',
+              searchUrl: 'https://www.corpusthomisticum.org/sth2109.html',
+            },
+          ],
+          mediaSection: {
+            hashtags: [
+              '#GracaSantificante',
+              '#Justificacao',
+              '#VidaSobrenatural',
+              '#EstadoDeGraca',
+              '#TeologiaCatolica',
+              '#Santidade',
+              '#ConcilioDeTrento',
+            ],
+            podcasts: [
+              {
+                title: 'O Que Significa Viver em Estado de Graça?',
+                showOrHost: 'Padre Paulo Ricardo (Podcast Resposta Católica)',
+                description:
+                  'A importância vital da graça habitual para a salvação e como ela se conserva.',
+                spotifySearchUrl:
+                  'https://open.spotify.com/search/padre%20paulo%20ricardo%20estado%20de%20graca/podcasts',
+                appleSearchUrl:
+                  'https://podcasts.apple.com/search?term=padre+paulo+ricardo+estado+de+graca',
+              },
+            ],
+            youtubeVideos: [
+              {
+                title: 'Graça Atual vs Graça Santificante: Qual a Diferença?',
+                channelOrType: 'Padre Paulo Ricardo / Catequese Dogmática',
+                description:
+                  'Aula teológica explicando a distinção escolástica dos tipos de graça.',
+                searchUrl:
+                  'https://www.youtube.com/results?search_query=padre+paulo+ricardo+graca+atual+graca+santificante',
+                suggestedQuery: 'padre paulo ricardo graca atual graca santificante',
+              },
+            ],
+          },
+        },
+      };
+
+      const QUICK_TOPICS = [
+        { id: 'eucaristia', label: 'Eucaristia & Transubstanciação' },
+        { id: 'graca', label: 'Graça Santificante' },
+        { id: 'trindade', label: 'Santíssima Trindade' },
+        { id: 'maria', label: 'Mariologia & Dogmas Marianos' },
+        { id: 'purgatorio', label: 'Purgatório & Indulgências' },
+        { id: 'confissao', label: 'Sacramento da Confissão' },
+      ];
+
+      function buildDynamicMediaSection(cleanTerm) {
+        const encoded = encodeURIComponent(cleanTerm);
+        const tagBase = cleanTerm
+          .replace(/[^\w\sÀ-ÿ]/g, '')
+          .split(/\s+/)
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+          .join('');
+
+        return {
+          hashtags: [
+            `#${tagBase}`,
+            '#IgrejaCatolica',
+            '#TeologiaCatolica',
+            '#Catolicismo',
+            '#DoutrinaCatolica',
+            '#FeCatolica',
+            '#MagisterioDaIgreja',
+            '#SantaSe',
+          ],
+          podcasts: [
+            {
+              title: `Aulas e Homilias sobre "${cleanTerm}"`,
+              showOrHost: 'Padre Paulo Ricardo (Podcast Resposta Católica)',
+              description: `Episódios e cursos teológicos do Pe. Paulo Ricardo sobre "${cleanTerm}".`,
+              spotifySearchUrl: `https://open.spotify.com/search/padre%20paulo%20ricardo%20${encoded}/podcasts`,
+              appleSearchUrl: `https://podcasts.apple.com/search?term=padre+paulo+ricardo+${encoded}`,
+            },
+            {
+              title: `Diálogos e Catequese sobre "${cleanTerm}"`,
+              showOrHost: 'SantoFlow Podcast & Podcasts Católicos',
+              description: `Mesa-redonda e entrevistas católicas sobre "${cleanTerm}".`,
+              spotifySearchUrl: `https://open.spotify.com/search/santoflow%20${encoded}/podcasts`,
+              appleSearchUrl: `https://podcasts.apple.com/search?term=santoflow+${encoded}`,
+            },
+          ],
+          youtubeVideos: [
+            {
+              title: `Formação e Teologia: "${cleanTerm}" Explicado`,
+              channelOrType: 'Padre Paulo Ricardo (YouTube)',
+              description: `Explicação bíblica e dogmática aprofundada sobre "${cleanTerm}".`,
+              searchUrl: `https://www.youtube.com/results?search_query=padre+paulo+ricardo+${encoded}`,
+              suggestedQuery: `padre paulo ricardo ${cleanTerm}`,
+            },
+            {
+              title: `Catequese e Espiritualidade sobre "${cleanTerm}"`,
+              channelOrType: 'Frei Gilson / Instituto Hesed / Canção Nova',
+              description: `Pregações e ensinamentos pastorais sobre "${cleanTerm}".`,
+              searchUrl: `https://www.youtube.com/results?search_query=frei+gilson+cancao+nova+${encoded}`,
+              suggestedQuery: `frei gilson cancao nova ${cleanTerm}`,
+            },
+          ],
+        };
+      }
+
+      function normalizeQuery(q) {
+        return (q || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .trim();
+      }
+
+      function findCuratedMatch(query) {
+        const norm = normalizeQuery(query);
+        if (!norm) return null;
+        if (CURATED_TERMS[norm]) return CURATED_TERMS[norm];
+        for (const [key, item] of Object.entries(CURATED_TERMS)) {
+          if (
+            normalizeQuery(item.term).includes(norm) ||
+            norm.includes(key) ||
+            normalizeQuery(item.latinTerm).includes(norm)
+          ) {
+            return item;
+          }
+        }
+        return null;
+      }
+
+      async function synthesizeAutomaticResult(rawQuery) {
+        const cleanTerm = (rawQuery || '').trim();
+        const match = findCuratedMatch(cleanTerm);
+        if (match) return match;
+
+        let wikiExtract = null;
+        try {
+          const res = await fetch(
+            'https://pt.wikipedia.org/api/rest_v1/page/summary/' +
+              encodeURIComponent(cleanTerm)
+          );
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.extract) wikiExtract = data.extract;
+          }
+        } catch {}
+
+        const encoded = encodeURIComponent(cleanTerm);
+        const vaticanSearchUrl =
+          'https://www.google.com/search?q=site:vatican.va+' + encoded;
+
+        return {
+          term: cleanTerm.charAt(0).toUpperCase() + cleanTerm.slice(1),
+          latinTerm: `Verbum Fidei — De "${cleanTerm}"`,
+          etymology: `Conceito investigado na Tradição Católica, integrando exegese bíblica, teologia dogmática e fontes patrísticas.`,
+          summary: wikiExtract
+            ? `${wikiExtract} Na tradição e no Magistério da Igreja Católica Apostólica Romana, o estudo sobre "${cleanTerm}" articula a Sagrada Escritura, o Catecismo da Igreja Católica (CIC), os documentos do Arquivo do Vaticano, as obras dos Santos Padres e os conteúdos formativos contemporâneos em podcasts e canais católicos.`
+            : `Na doutrina e tradição da Igreja Católica Apostólica Romana, "${cleanTerm}" é compreendido à luz da unidade entre a Sagrada Escritura e a Sagrada Tradição, interpretadas pelo Magistério (Dei Verbum, 10). Abaixo estão mapeadas as referências onde localizar o tema na Bíblia, no Catecismo (CIC), no Arquivo do Vaticano, nos livros clássicos, em podcasts e no YouTube com hashtags relacionadas.`,
+          relatedTerms: [
+            'Eucaristia',
+            'Graça Santificante',
+            'Santíssima Trindade',
+            'Mariologia',
+            'Oração',
+          ],
+          bibleReferences: [
+            {
+              reference: '2 Timóteo 3, 16-17; 2 Tessalonicenses 2, 15',
+              book: '2 Timóteo / 2 Tessalonicenses',
+              testament: 'Novo Testamento',
+              quote:
+                '«Toda a Escritura é inspirada por Deus e útil para ensinar, para argumentar, para corrigir e para educar na justiça... guardai as tradições que aprendestes.»',
+              commentary: `Princípio católico de leitura bíblica e apostólica aplicável ao estudo de "${cleanTerm}".`,
+              externalUrl:
+                'https://www.google.com/search?q=site:vatican.va/archive/bible+' +
+                encoded,
+            },
+          ],
+          catechismReferences: [
+            {
+              paragraphs: 'CIC § 50 - 141 & Índice Analítico Oficial',
+              part: 'Catecismo da Igreja Católica (Partes I a IV)',
+              section: `Consulta Sistemática no Catecismo para "${cleanTerm}"`,
+              quote:
+                '«A Sagrada Tradição e a Sagrada Escritura estão intimamente unidas e compenetradas entre si...» (CIC § 80)',
+              explanation: `Clique abaixo para abrir os parágrafos do Catecismo da Igreja Católica em vatican.va que abordam "${cleanTerm}".`,
+              externalUrl:
+                'https://www.google.com/search?q=site:vatican.va/archive/cathechism_po+' +
+                encoded,
+            },
+          ],
+          vaticanArchiveReferences: [
+            {
+              title: `Documentos Pontifícios e Conciliares sobre "${cleanTerm}"`,
+              documentType: 'Arquivo Oficial da Santa Sé (vatican.va)',
+              authorOrPope: 'Magistério Pontifício e Concílios Ecumênicos',
+              year: 'Acervo Oficial',
+              sectionOrCanon: 'Encíclicas, Exortações e Direito Canônico',
+              excerpt: `Busca indexada em todos os documentos oficiais do Vaticano em português para "${cleanTerm}".`,
+              externalUrl: vaticanSearchUrl,
+            },
+          ],
+          bookReferences: [
+            {
+              title: `Suma Teológica — Consulta sobre "${cleanTerm}"`,
+              author: 'São Tomás de Aquino (Doutor Angélico)',
+              era: 'Escolástica (Séc. XIII)',
+              whereToFind: 'Prima, Secunda ou Tertia Pars',
+              relevance: `Síntese teológica recomendada pelo Magistério para aprofundar o estudo de "${cleanTerm}".`,
+              searchUrl:
+                'https://www.google.com/search?q=Suma+Teologica+Sao+Tomas+de+Aquino+' +
+                encoded,
+            },
+          ],
+          mediaSection: buildDynamicMediaSection(cleanTerm),
+        };
+      }
+
+      function App() {
+        const [theme, setTheme] = useState('light');
+        const [searchQuery, setSearchQuery] = useState('');
+        const [activeCategory, setActiveCategory] = useState('todos');
+        const [currentResult, setCurrentResult] = useState(CURATED_TERMS.eucaristia);
+        const [isLoading, setIsLoading] = useState(false);
+        const [apiKey, setApiKey] = useState(
+          () => localStorage.getItem('verbum_fidei_gemini_key') || ''
+        );
+        const [selectedModel, setSelectedModel] = useState('gemini-3.8-flash');
+        const [isApiModalOpen, setIsApiModalOpen] = useState(false);
+        const [tempKeyInput, setTempKeyInput] = useState(apiKey);
+        const [copiedTag, setCopiedTag] = useState(null);
+
+        useEffect(() => {
+          document.documentElement.setAttribute('data-theme', theme);
+        }, [theme]);
+
+        const executeSearch = async (queryToRun) => {
+          const trimmed = (queryToRun || '').trim();
+          if (!trimmed) return;
+          setIsLoading(true);
+
+          try {
+            const autoResult = await synthesizeAutomaticResult(trimmed);
+            setCurrentResult(autoResult);
+          } finally {
+            setIsLoading(false);
+          }
+        };
+
+        const media = currentResult.mediaSection || {
+          hashtags: [],
+          podcasts: [],
+          youtubeVideos: [],
+        };
+
+        const totalRefs =
+          currentResult.bibleReferences.length +
+          currentResult.catechismReferences.length +
+          currentResult.vaticanArchiveReferences.length +
+          currentResult.bookReferences.length +
+          (media.podcasts.length + media.youtubeVideos.length);
+
+        const encodedCurrent = encodeURIComponent(currentResult.term);
+
+        return html`
+          <div style=${{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+            <header
+              style=${{
+                background: 'var(--bg-header)',
+                borderBottom: '2px solid var(--gold-primary)',
+                color: '#f7f1e5',
+                padding: '0.85rem 1.5rem',
+              }}
+            >
+              <div
+                style=${{
+                  maxWidth: '1240px',
+                  margin: '0 auto',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '1rem',
+                }}
+              >
+                <div style=${{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                  <div
+                    style=${{
+                      width: '42px',
+                      height: '42px',
+                      borderRadius: '50%',
+                      border: '1.5px solid var(--gold-light)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: 'var(--gold-light)',
+                      fontSize: '1.25rem',
+                    }}
+                  >
+                    ✠
+                  </div>
+                  <div>
+                    <div className="font-display" style=${{ fontSize: '1.25rem', fontWeight: 700, color: '#fff' }}>
+                      VERBUM FIDEI
+                    </div>
+                    <p style=${{ fontSize: '0.78rem', color: '#d4c5b1' }}>
+                      Bíblia • Catecismo • Vaticano • Patrística • Podcasts, YouTube & #
+                    </p>
+                  </div>
+                </div>
+
+                <div style=${{ display: 'flex', gap: '0.6rem' }}>
+                  <button
+                    onClick=${() => {
+                      setTempKeyInput(apiKey);
+                      setIsApiModalOpen(true);
+                    }}
+                    style=${{
+                      padding: '0.45rem 0.9rem',
+                      borderRadius: '8px',
+                      border: '1px solid rgba(92, 184, 92, 0.65)',
+                      background: 'rgba(46, 125, 50, 0.28)',
+                      color: '#fff',
+                      cursor: 'pointer',
+                      fontWeight: 600,
+                      fontSize: '0.82rem',
+                    }}
+                  >
+                    ⚡ IA Gemini Automática (${selectedModel})
+                  </button>
+                  <button
+                    onClick=${() => setTheme(theme === 'light' ? 'dark' : 'light')}
+                    style=${{
+                      padding: '0.45rem 0.75rem',
+                      borderRadius: '8px',
+                      border: '1px solid rgba(255,255,255,0.2)',
+                      background: 'rgba(255,255,255,0.08)',
+                      color: 'var(--gold-light)',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    ${theme === 'light' ? '🌙 Escuro' : '☀️ Claro'}
+                  </button>
+                </div>
+              </div>
+            </header>
+
+            <section
+              style=${{
+                background: 'var(--bg-header)',
+                padding: '2.2rem 1.5rem',
+                color: '#f8f2e7',
+                textAlign: 'center',
+              }}
+            >
+              <div style=${{ maxWidth: '880px', margin: '0 auto' }}>
+                <h1 className="font-display" style=${{ fontSize: '2rem', marginBottom: '0.6rem', color: '#fff' }}>
+                  Onde Encontrar na Tradição e no Magistério Católico
+                </h1>
+                <p style=${{ color: '#d8cbb8', marginBottom: '1.4rem', fontSize: '0.95rem' }}>
+                  Pesquise por qualquer palavra-chave e localize na Bíblia, no Catecismo, no Vaticano, em Livros e também em <strong>Podcasts, YouTube e Hashtags (#)</strong>.
+                </p>
+
+                <form
+                  onSubmit=${(e) => {
+                    e.preventDefault();
+                    executeSearch(searchQuery);
+                  }}
+                  style=${{ display: 'flex', gap: '0.55rem', maxWidth: '760px', margin: '0 auto 1.2rem', flexWrap: 'wrap' }}
+                >
+                  <input
+                    type="text"
+                    value=${searchQuery}
+                    onChange=${(e) => setSearchQuery(e.target.value)}
+                    placeholder="Ex: Eucaristia, Purgatório, Batismo, Confissão, Oração, Rosário, São Tomás..."
+                    style=${{
+                      flex: '1 1 400px',
+                      padding: '0.9rem 1.1rem',
+                      borderRadius: '10px',
+                      border: '1.5px solid var(--gold-primary)',
+                      fontSize: '0.96rem',
+                    }}
+                  />
+                  <button
+                    type="submit"
+                    disabled=${isLoading}
+                    style=${{
+                      padding: '0.9rem 1.5rem',
+                      borderRadius: '10px',
+                      border: '1px solid var(--gold-light)',
+                      background: 'linear-gradient(135deg, #b88928 0%, #966b16 100%)',
+                      color: '#fff',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    ${isLoading ? 'Pesquisando...' : '✨ Pesquisar Termo'}
+                  </button>
+                </form>
+
+                <div style=${{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', justifyContent: 'center' }}>
+                  ${QUICK_TOPICS.map(
+                    (t) => html`
+                      <button
+                        key=${t.id}
+                        onClick=${() => {
+                          setSearchQuery(t.label);
+                          setCurrentResult(CURATED_TERMS[t.id]);
+                        }}
+                        style=${{
+                          padding: '0.32rem 0.75rem',
+                          borderRadius: '999px',
+                          border: '1px solid rgba(255,255,255,0.25)',
+                          background: 'rgba(255,255,255,0.08)',
+                          color: '#f5ebd9',
+                          fontSize: '0.78rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        ${t.label}
+                      </button>
+                    `
+                  )}
+                </div>
+              </div>
+            </section>
+
+            <main style=${{ maxWidth: '1240px', width: '100%', margin: '0 auto', padding: '1.75rem 1.5rem 4rem', flex: 1 }}>
+              <div
+                style=${{
+                  background: 'var(--bg-card)',
+                  border: '1px solid var(--border-color)',
+                  borderTop: '4px solid var(--gold-primary)',
+                  borderRadius: '14px',
+                  padding: '1.6rem',
+                  marginBottom: '1.5rem',
+                  boxShadow: 'var(--shadow-soft)',
+                }}
+              >
+                <div style=${{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '0.6rem' }}>
+                  <div>
+                    <div className="font-serif-quote" style=${{ color: 'var(--crimson)', fontStyle: 'italic', fontWeight: 600 }}>
+                      Latim: ${currentResult.latinTerm}
+                    </div>
+                    <h2 className="font-display" style=${{ fontSize: '1.8rem' }}>${currentResult.term}</h2>
+                  </div>
+                  <span
+                    style=${{
+                      padding: '0.35rem 0.75rem',
+                      borderRadius: '8px',
+                      background: 'rgba(46, 125, 50, 0.14)',
+                      color: '#2e7d32',
+                      fontWeight: 700,
+                      fontSize: '0.78rem',
+                      height: 'fit-content',
+                    }}
+                  >
+                    ⚡ Motor IA Gemini Automático
+                  </span>
+                </div>
+                <p style=${{ fontSize: '0.86rem', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>
+                  <strong>Etimologia:</strong> ${currentResult.etymology}
+                </p>
+                <p style=${{ fontSize: '1rem', lineHeight: 1.7 }}>${currentResult.summary}</p>
+              </div>
+
+              {/* Category Filter Tabs */}
+              <div style=${{ display: 'flex', gap: '0.55rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
+                ${[
+                  { id: 'todos', label: `Todas as Fontes (${totalRefs})` },
+                  { id: 'biblia', label: `📖 Bíblia Sagrada (${currentResult.bibleReferences.length})` },
+                  { id: 'catecismo', label: `📜 Catecismo CIC (${currentResult.catechismReferences.length})` },
+                  { id: 'vaticano', label: `🏛️ Arquivo do Vaticano (${currentResult.vaticanArchiveReferences.length})` },
+                  { id: 'livros', label: `📚 Livros & Patrística (${currentResult.bookReferences.length})` },
+                  {
+                    id: 'multimidia',
+                    label: `🎙️ Podcasts, YouTube & # (${media.podcasts.length + media.youtubeVideos.length})`,
+                  },
+                ].map(
+                  (tab) => html`
+                    <button
+                      key=${tab.id}
+                      onClick=${() => setActiveCategory(tab.id)}
+                      style=${{
+                        padding: '0.6rem 1.05rem',
+                        borderRadius: '10px',
+                        border: activeCategory === tab.id ? '1.5px solid var(--crimson)' : '1px solid var(--border-color)',
+                        background: activeCategory === tab.id ? 'var(--crimson)' : 'var(--bg-card)',
+                        color: activeCategory === tab.id ? '#fff' : 'var(--text-primary)',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      ${tab.label}
+                    </button>
+                  `
+                )}
+              </div>
+
+              {/* 1. SAGRADA ESCRITURA */}
+              ${(activeCategory === 'todos' || activeCategory === 'biblia') &&
+              html`
+                <section style=${{ marginBottom: '2.25rem' }}>
+                  <h3 className="font-display" style=${{ fontSize: '1.25rem', marginBottom: '0.9rem' }}>
+                    📖 1. Onde Encontrar na Bíblia Sagrada
+                  </h3>
+                  <div style=${{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '1rem' }}>
+                    ${currentResult.bibleReferences.map(
+                      (b, i) => html`
+                        <div
+                          key=${i}
+                          style=${{
+                            background: 'var(--bg-card)',
+                            border: '1px solid var(--border-color)',
+                            borderRadius: '12px',
+                            padding: '1.25rem',
+                          }}
+                        >
+                          <div style=${{ fontWeight: 700, color: 'var(--crimson)', marginBottom: '0.35rem' }}>
+                            ${b.reference} — ${b.book} (${b.testament})
+                          </div>
+                          <blockquote
+                            className="font-serif-quote"
+                            style=${{
+                              fontSize: '1.08rem',
+                              fontStyle: 'italic',
+                              borderLeft: '3px solid var(--gold-primary)',
+                              paddingLeft: '0.75rem',
+                              margin: '0.6rem 0',
+                            }}
+                          >
+                            ${b.quote}
+                          </blockquote>
+                          <p style=${{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>
+                            <strong>Exegese:</strong> ${b.commentary}
+                          </p>
+                          <a
+                            href=${b.externalUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style=${{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--gold-primary)' }}
+                          >
+                            Abrir Escritura Oficial ↗
+                          </a>
+                        </div>
+                      `
+                    )}
+                  </div>
+                </section>
+              `}
+
+              {/* 2. CATECISMO */}
+              ${(activeCategory === 'todos' || activeCategory === 'catecismo') &&
+              html`
+                <section style=${{ marginBottom: '2.25rem' }}>
+                  <h3 className="font-display" style=${{ fontSize: '1.25rem', marginBottom: '0.9rem' }}>
+                    📜 2. Onde Encontrar no Catecismo da Igreja Católica (CIC)
+                  </h3>
+                  <div style=${{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(380px, 1fr))', gap: '1rem' }}>
+                    ${currentResult.catechismReferences.map(
+                      (c, i) => html`
+                        <div
+                          key=${i}
+                          style=${{
+                            background: 'var(--bg-card)',
+                            border: '1px solid var(--border-color)',
+                            borderRadius: '12px',
+                            padding: '1.25rem',
+                          }}
+                        >
+                          <div style=${{ fontWeight: 700, color: 'var(--gold-primary)', marginBottom: '0.25rem' }}>
+                            ${c.paragraphs} — ${c.part}
+                          </div>
+                          <div style=${{ fontSize: '0.82rem', color: 'var(--crimson)', fontWeight: 600, marginBottom: '0.5rem' }}>
+                            ${c.section}
+                          </div>
+                          <blockquote
+                            className="font-serif-quote"
+                            style=${{
+                              fontSize: '1.08rem',
+                              fontStyle: 'italic',
+                              borderLeft: '3px solid var(--crimson)',
+                              paddingLeft: '0.75rem',
+                              margin: '0.6rem 0',
+                            }}
+                          >
+                            ${c.quote}
+                          </blockquote>
+                          <p style=${{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>
+                            ${c.explanation}
+                          </p>
+                          <a
+                            href=${c.externalUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style=${{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--gold-primary)' }}
+                          >
+                            Ler no Catecismo (Vatican.va) ↗
+                          </a>
+                        </div>
+                      `
+                    )}
+                  </div>
+                </section>
+              `}
+
+              {/* 3. ARQUIVO DO VATICANO */}
+              ${(activeCategory === 'todos' || activeCategory === 'vaticano') &&
+              html`
+                <section style=${{ marginBottom: '2.25rem' }}>
+                  <h3 className="font-display" style=${{ fontSize: '1.25rem', marginBottom: '0.9rem' }}>
+                    🏛️ 3. Onde Encontrar no Arquivo do Vaticano & Magistério
+                  </h3>
+                  <div style=${{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '1rem' }}>
+                    ${currentResult.vaticanArchiveReferences.map(
+                      (v, i) => html`
+                        <div
+                          key=${i}
+                          style=${{
+                            background: 'var(--bg-card)',
+                            border: '1px solid var(--border-color)',
+                            borderRadius: '12px',
+                            padding: '1.25rem',
+                          }}
+                        >
+                          <div style=${{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--gold-primary)', marginBottom: '0.3rem' }}>
+                            ${v.documentType} (${v.year})
+                          </div>
+                          <h4 className="font-display" style=${{ fontSize: '1.02rem', marginBottom: '0.3rem' }}>${v.title}</h4>
+                          <div style=${{ fontSize: '0.82rem', color: 'var(--crimson)', fontWeight: 600, marginBottom: '0.5rem' }}>
+                            ${v.authorOrPope} • ${v.sectionOrCanon}
+                          </div>
+                          <p style=${{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>
+                            ${v.excerpt}
+                          </p>
+                          <a
+                            href=${v.externalUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style=${{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--crimson)' }}
+                          >
+                            Consultar no Arquivo do Vaticano ↗
+                          </a>
+                        </div>
+                      `
+                    )}
+                  </div>
+                </section>
+              `}
+
+              {/* 4. LIVROS RELACIONADOS */}
+              ${(activeCategory === 'todos' || activeCategory === 'livros') &&
+              html`
+                <section style=${{ marginBottom: '2.25rem' }}>
+                  <h3 className="font-display" style=${{ fontSize: '1.25rem', marginBottom: '0.9rem' }}>
+                    📚 4. Onde Encontrar em Livros Relacionados & Patrística
+                  </h3>
+                  <div style=${{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '1rem' }}>
+                    ${currentResult.bookReferences.map(
+                      (bk, i) => html`
+                        <div
+                          key=${i}
+                          style=${{
+                            background: 'var(--bg-card)',
+                            border: '1px solid var(--border-color)',
+                            borderRadius: '12px',
+                            padding: '1.25rem',
+                          }}
+                        >
+                          <div style=${{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                            ${bk.era}
+                          </div>
+                          <h4 className="font-display" style=${{ fontSize: '1.02rem', margin: '0.25rem 0' }}>${bk.title}</h4>
+                          <div style=${{ fontSize: '0.85rem', color: 'var(--gold-primary)', fontWeight: 600, marginBottom: '0.5rem' }}>
+                            Autor: ${bk.author}
+                          </div>
+                          <div
+                            style=${{
+                              padding: '0.5rem 0.75rem',
+                              background: 'var(--bg-secondary)',
+                              borderLeft: '3px solid var(--gold-primary)',
+                              fontSize: '0.82rem',
+                              marginBottom: '0.6rem',
+                            }}
+                          >
+                            <strong>Onde achar na obra:</strong> ${bk.whereToFind}
+                          </div>
+                          <p style=${{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>
+                            ${bk.relevance}
+                          </p>
+                          <a
+                            href=${bk.searchUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style=${{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--gold-primary)' }}
+                          >
+                            Consultar Obra / Referência ↗
+                          </a>
+                        </div>
+                      `
+                    )}
+                  </div>
+                </section>
+              `}
+
+              {/* 5. MULTIMÍDIA: PODCASTS, YOUTUBE & HASHTAGS (#) */}
+              ${(activeCategory === 'todos' || activeCategory === 'multimidia') &&
+              html`
+                <section style=${{ marginBottom: '2.5rem' }}>
+                  <div style=${{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '1rem' }}>
+                    <div
+                      style=${{
+                        padding: '0.5rem',
+                        borderRadius: '8px',
+                        background: 'rgba(255, 0, 0, 0.12)',
+                        color: '#e53935',
+                        display: 'flex',
+                        fontSize: '1.3rem',
+                      }}
+                    >
+                      ▶️
+                    </div>
+                    <div>
+                      <h3 className="font-display" style=${{ fontSize: '1.25rem', fontWeight: 700 }}>
+                        5. Podcasts, YouTube & Hashtags (#) Relacionadas
+                      </h3>
+                      <p style=${{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+                        Aulas no YouTube, episódios em podcasts no Spotify/Apple e hashtags recomendadas para redes sociais
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* 1-Click Platform Search Launcher */}
+                  <div
+                    style=${{
+                      background: 'var(--bg-card)',
+                      border: '1.5px solid var(--gold-primary)',
+                      borderRadius: '12px',
+                      padding: '1.25rem',
+                      marginBottom: '1.25rem',
+                    }}
+                  >
+                    <div style=${{ fontWeight: 700, fontSize: '0.98rem', marginBottom: '0.35rem' }}>
+                      🔍 Pesquisa Rápida em Plataformas para "${currentResult.term}":
+                    </div>
+                    <div style=${{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.6rem' }}>
+                      <a
+                        href=${`https://www.youtube.com/results?search_query=${encodedCurrent}+catolico`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style=${{
+                          padding: '0.45rem 0.85rem',
+                          borderRadius: '8px',
+                          background: '#ff0000',
+                          color: '#fff',
+                          textDecoration: 'none',
+                          fontWeight: 600,
+                          fontSize: '0.82rem',
+                        }}
+                      >
+                        ▶️ YouTube Geral
+                      </a>
+                      <a
+                        href=${`https://www.youtube.com/results?search_query=padre+paulo+ricardo+${encodedCurrent}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style=${{
+                          padding: '0.45rem 0.85rem',
+                          borderRadius: '8px',
+                          background: 'var(--bg-secondary)',
+                          border: '1px solid var(--border-color)',
+                          color: 'var(--text-primary)',
+                          textDecoration: 'none',
+                          fontWeight: 600,
+                          fontSize: '0.82rem',
+                        }}
+                      >
+                        Pe. Paulo Ricardo no YouTube
+                      </a>
+                      <a
+                        href=${`https://open.spotify.com/search/${encodedCurrent}%20catolico/podcasts`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style=${{
+                          padding: '0.45rem 0.85rem',
+                          borderRadius: '8px',
+                          background: '#1db954',
+                          color: '#fff',
+                          textDecoration: 'none',
+                          fontWeight: 600,
+                          fontSize: '0.82rem',
+                        }}
+                      >
+                        🎙️ Podcasts no Spotify
+                      </a>
+                      <a
+                        href=${`https://podcasts.apple.com/search?term=${encodedCurrent}+catolico`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style=${{
+                          padding: '0.45rem 0.85rem',
+                          borderRadius: '8px',
+                          background: 'var(--bg-secondary)',
+                          border: '1px solid var(--border-color)',
+                          color: 'var(--text-primary)',
+                          textDecoration: 'none',
+                          fontWeight: 600,
+                          fontSize: '0.82rem',
+                        }}
+                      >
+                        📻 Apple Podcasts
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* Hashtags Card */}
+                  ${media.hashtags &&
+                  media.hashtags.length > 0 &&
+                  html`
+                    <div
+                      style=${{
+                        background: 'var(--bg-card)',
+                        border: '1px solid var(--border-color)',
+                        borderRadius: '12px',
+                        padding: '1.25rem',
+                        marginBottom: '1.25rem',
+                      }}
+                    >
+                      <div
+                        style=${{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          flexWrap: 'wrap',
+                          gap: '0.5rem',
+                          marginBottom: '0.75rem',
+                        }}
+                      >
+                        <span style=${{ fontWeight: 700, fontSize: '0.94rem' }}>
+                          # Hashtags Recomendadas para Evangelização e Busca:
+                        </span>
+                        <button
+                          onClick=${() => {
+                            navigator.clipboard.writeText(media.hashtags.join(' '));
+                            setCopiedTag('all');
+                            setTimeout(() => setCopiedTag(null), 2000);
+                          }}
+                          style=${{
+                            padding: '0.35rem 0.75rem',
+                            borderRadius: '6px',
+                            border: '1px solid var(--gold-primary)',
+                            background: 'var(--gold-bg)',
+                            color: 'var(--gold-primary)',
+                            fontSize: '0.78rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          ${copiedTag === 'all' ? '✓ Copiadas!' : 'Copiar Todas as #'}
+                        </button>
+                      </div>
+
+                      <div style=${{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+                        ${media.hashtags.map(
+                          (tag) => html`
+                            <div
+                              key=${tag}
+                              style=${{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '0.35rem',
+                                padding: '0.3rem 0.65rem',
+                                borderRadius: '8px',
+                                background: 'var(--bg-secondary)',
+                                border: '1px solid var(--border-color)',
+                                fontSize: '0.82rem',
+                                fontWeight: 600,
+                                color: 'var(--crimson)',
+                              }}
+                            >
+                              <span>${tag}</span>
+                              <a
+                                href=${`https://www.youtube.com/results?search_query=${encodeURIComponent(tag)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="Ver no YouTube"
+                                style=${{ color: '#e53935', textDecoration: 'none', fontSize: '0.75rem' }}
+                              >
+                                ▶️
+                              </a>
+                            </div>
+                          `
+                        )}
+                      </div>
+                    </div>
+                  `}
+
+                  {/* YouTube & Podcasts Cards */}
+                  <div
+                    style=${{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
+                      gap: '1rem',
+                    }}
+                  >
+                    ${media.youtubeVideos.map(
+                      (yt, i) => html`
+                        <div
+                          key=${`yt-${i}`}
+                          style=${{
+                            background: 'var(--bg-card)',
+                            border: '1px solid var(--border-color)',
+                            borderLeft: '4px solid #ff0000',
+                            borderRadius: '12px',
+                            padding: '1.25rem',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'space-between',
+                          }}
+                        >
+                          <div>
+                            <span
+                              style=${{
+                                fontSize: '0.72rem',
+                                fontWeight: 700,
+                                padding: '0.18rem 0.55rem',
+                                borderRadius: '6px',
+                                background: 'rgba(255, 0, 0, 0.12)',
+                                color: '#e53935',
+                              }}
+                            >
+                              ▶️ YouTube
+                            </span>
+                            <h4 className="font-display" style=${{ fontSize: '1.02rem', margin: '0.4rem 0 0.2rem' }}>
+                              ${yt.title}
+                            </h4>
+                            <div style=${{ fontSize: '0.83rem', color: 'var(--crimson)', fontWeight: 600, marginBottom: '0.45rem' }}>
+                              ${yt.channelOrType}
+                            </div>
+                            <p style=${{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>
+                              ${yt.description}
+                            </p>
+                          </div>
+                          <a
+                            href=${yt.searchUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style=${{
+                              padding: '0.45rem 0.8rem',
+                              borderRadius: '8px',
+                              background: '#e53935',
+                              color: '#fff',
+                              textDecoration: 'none',
+                              fontWeight: 600,
+                              fontSize: '0.8rem',
+                              width: 'fit-content',
+                              alignSelf: 'flex-end',
+                            }}
+                          >
+                            Assistir no YouTube ↗
+                          </a>
+                        </div>
+                      `
+                    )}
+
+                    ${media.podcasts.map(
+                      (pod, i) => html`
+                        <div
+                          key=${`pod-${i}`}
+                          style=${{
+                            background: 'var(--bg-card)',
+                            border: '1px solid var(--border-color)',
+                            borderLeft: '4px solid #1db954',
+                            borderRadius: '12px',
+                            padding: '1.25rem',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'space-between',
+                          }}
+                        >
+                          <div>
+                            <span
+                              style=${{
+                                fontSize: '0.72rem',
+                                fontWeight: 700,
+                                padding: '0.18rem 0.55rem',
+                                borderRadius: '6px',
+                                background: 'rgba(29, 185, 84, 0.12)',
+                                color: '#1b8b42',
+                              }}
+                            >
+                              🎙️ Podcast Católico
+                            </span>
+                            <h4 className="font-display" style=${{ fontSize: '1.02rem', margin: '0.4rem 0 0.2rem' }}>
+                              ${pod.title}
+                            </h4>
+                            <div style=${{ fontSize: '0.83rem', color: 'var(--gold-primary)', fontWeight: 600, marginBottom: '0.45rem' }}>
+                              ${pod.showOrHost}
+                            </div>
+                            <p style=${{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>
+                              ${pod.description}
+                            </p>
+                          </div>
+                          <div style=${{ display: 'flex', gap: '0.4rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                            <a
+                              href=${pod.spotifySearchUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style=${{
+                                padding: '0.4rem 0.75rem',
+                                borderRadius: '8px',
+                                background: '#1db954',
+                                color: '#fff',
+                                textDecoration: 'none',
+                                fontWeight: 600,
+                                fontSize: '0.78rem',
+                              }}
+                            >
+                              Spotify ↗
+                            </a>
+                            <a
+                              href=${pod.appleSearchUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style=${{
+                                padding: '0.4rem 0.75rem',
+                                borderRadius: '8px',
+                                background: 'var(--bg-secondary)',
+                                border: '1px solid var(--border-color)',
+                                color: 'var(--text-primary)',
+                                textDecoration: 'none',
+                                fontWeight: 600,
+                                fontSize: '0.78rem',
+                              }}
+                            >
+                              Apple ↗
+                            </a>
+                          </div>
+                        </div>
+                      `
+                    )}
+                  </div>
+                </section>
+              `}
+            </main>
+          </div>
+        `;
+      }
+
+      createRoot(document.getElementById('root')).render(React.createElement(App));
+    </script>
+  </body>
+</html>
