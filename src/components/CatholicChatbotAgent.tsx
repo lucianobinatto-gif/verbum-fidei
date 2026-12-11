@@ -415,58 +415,84 @@ export function CatholicChatbotAgent({
 
   return (
     <>
-      {/* Floating Launcher Button */}
+      {/* Floating Launcher Button with Religious Emblem */}
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
           aria-label="Abrir Agente de IA Teológico"
+          className="vf-btn"
           style={{
             position: 'fixed',
-            bottom: '1.5rem',
-            right: '1.5rem',
+            bottom: '1.35rem',
+            right: '1.35rem',
             zIndex: 90,
             display: 'flex',
             alignItems: 'center',
-            gap: '0.6rem',
-            padding: '0.85rem 1.25rem',
+            gap: '0.65rem',
+            padding: '0.45rem 1.05rem 0.45rem 0.45rem',
             borderRadius: '999px',
-            border: '1.5px solid var(--gold-light)',
-            background: 'linear-gradient(135deg, #7c1d24 0%, #4e1015 100%)',
-            color: '#fff',
+            border: '1px solid rgba(229, 198, 117, 0.5)',
+            background: 'rgba(22, 14, 14, 0.92)',
+            backdropFilter: 'blur(12px)',
+            color: '#f8f2e7',
             fontWeight: 600,
-            fontSize: '0.9rem',
+            fontSize: '0.86rem',
             cursor: 'pointer',
-            boxShadow: '0 10px 30px rgba(31, 25, 22, 0.38)',
+            boxShadow: '0 10px 28px rgba(0, 0, 0, 0.32)',
           }}
         >
-          <span
-            style={{
-              width: '10px',
-              height: '10px',
-              borderRadius: '50%',
-              background: '#4caf50',
-              boxShadow: '0 0 8px #4caf50',
-            }}
-          />
-          <MessageCircle size={19} color="#e7c873" />
-          <span>Agente IA • Localizar Tópicos</span>
+          <div style={{ position: 'relative', width: '44px', height: '44px', flexShrink: 0 }}>
+            <img
+              src="./assets/chatbot-avatar.jpg"
+              alt="Verbum IA — Assistente Católico"
+              style={{
+                width: '44px',
+                height: '44px',
+                borderRadius: '50%',
+                objectFit: 'cover',
+                border: '1.5px solid var(--gold-light)',
+                display: 'block',
+              }}
+            />
+            <span
+              style={{
+                position: 'absolute',
+                bottom: '1px',
+                right: '1px',
+                width: '10px',
+                height: '10px',
+                borderRadius: '50%',
+                background: '#4caf50',
+                border: '2px solid #160e0e',
+              }}
+            />
+          </div>
+          <div style={{ textAlign: 'left', lineHeight: 1.25 }}>
+            <div className="font-display" style={{ fontSize: '0.82rem', color: 'var(--gold-light)' }}>
+              Verbum IA
+            </div>
+            <div style={{ fontSize: '0.72rem', color: '#d7cab6', fontWeight: 500 }}>
+              Localizar tópicos
+            </div>
+          </div>
         </button>
       )}
 
       {/* Chatbot Window */}
       {isOpen && (
         <div
+          className="chatbot-window"
           style={{
             position: 'fixed',
-            bottom: '1.25rem',
-            right: '1.25rem',
-            width: 'min(410px, calc(100vw - 2rem))',
-            height: 'min(590px, calc(100vh - 2.5rem))',
+            bottom: '1.15rem',
+            right: '1.15rem',
+            width: 'min(400px, calc(100vw - 1.5rem))',
+            height: 'min(585px, calc(100dvh - 2rem))',
             zIndex: 95,
-            background: 'var(--bg-card)',
-            border: '1.5px solid var(--gold-primary)',
-            borderRadius: '16px',
-            boxShadow: '0 18px 50px rgba(0, 0, 0, 0.35)',
+            background: 'var(--bg-card-solid)',
+            border: '1px solid var(--gold-border)',
+            borderRadius: '18px',
+            boxShadow: '0 22px 55px rgba(0, 0, 0, 0.36)',
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
@@ -475,37 +501,33 @@ export function CatholicChatbotAgent({
           {/* Chat Header */}
           <div
             style={{
-              background: 'var(--bg-header)',
+              background: 'linear-gradient(135deg, #1b1211 0%, #311517 100%)',
               color: '#fff',
-              padding: '0.95rem 1.1rem',
-              borderBottom: '2px solid var(--gold-primary)',
+              padding: '0.9rem 1.05rem',
+              borderBottom: '1px solid rgba(229, 198, 117, 0.35)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: '0.5rem',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-              <div
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
+              <img
+                src="./assets/chatbot-avatar.jpg"
+                alt="Avatar Religioso Verbum IA"
                 style={{
-                  width: '34px',
-                  height: '34px',
+                  width: '40px',
+                  height: '40px',
                   borderRadius: '50%',
-                  background: 'rgba(212, 168, 67, 0.22)',
-                  border: '1px solid var(--gold-light)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'var(--gold-light)',
-                  fontWeight: 700,
+                  objectFit: 'cover',
+                  border: '1.5px solid var(--gold-light)',
+                  flexShrink: 0,
                 }}
-              >
-                ✠
-              </div>
+              />
               <div>
                 <div
                   className="font-display"
-                  style={{ fontSize: '0.95rem', fontWeight: 700 }}
+                  style={{ fontSize: '0.94rem', fontWeight: 700, color: '#fff' }}
                 >
                   Verbum IA — Guia Teológico
                 </div>

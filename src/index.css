@@ -1,37 +1,43 @@
 :root {
-  --bg-primary: #faf6ee;
-  --bg-secondary: #f3ece0;
-  --bg-card: #ffffff;
-  --bg-header: linear-gradient(135deg, #1d1412 0%, #311717 55%, #1f1613 100%);
-  --text-primary: #1f1916;
-  --text-secondary: #574b42;
-  --text-muted: #847568;
-  --gold-primary: #b88928;
-  --gold-light: #e7c873;
-  --gold-bg: rgba(184, 137, 40, 0.1);
-  --crimson: #7c1d24;
-  --crimson-light: #9e2a32;
-  --border-color: #e4d9c5;
-  --shadow-soft: 0 4px 20px rgba(31, 25, 22, 0.06);
-  --shadow-hover: 0 10px 30px rgba(124, 29, 36, 0.11);
+  --bg-primary: #f7f3eb;
+  --bg-secondary: #efe8da;
+  --bg-card: rgba(255, 253, 249, 0.92);
+  --bg-card-solid: #fffdf9;
+  --bg-header: rgba(20, 13, 12, 0.84);
+  --text-primary: #1e1815;
+  --text-secondary: #52463d;
+  --text-muted: #7c6d60;
+  --gold-primary: #b38427;
+  --gold-light: #e5c675;
+  --gold-bg: rgba(179, 132, 39, 0.1);
+  --gold-border: rgba(179, 132, 39, 0.34);
+  --crimson: #6e1b22;
+  --crimson-hover: #83222a;
+  --border-color: rgba(185, 166, 136, 0.35);
+  --shadow-soft: 0 8px 28px rgba(24, 18, 14, 0.06);
+  --shadow-hover: 0 14px 34px rgba(24, 18, 14, 0.11);
+  --radius-md: 12px;
+  --radius-lg: 16px;
 }
 
 [data-theme='dark'] {
-  --bg-primary: #13100e;
-  --bg-secondary: #1c1714;
-  --bg-card: #221c18;
-  --bg-header: linear-gradient(135deg, #0d0a09 0%, #241111 55%, #120e0c 100%);
+  --bg-primary: #110e0d;
+  --bg-secondary: #1a1513;
+  --bg-card: rgba(31, 25, 22, 0.88);
+  --bg-card-solid: #1f1916;
+  --bg-header: rgba(13, 9, 8, 0.88);
   --text-primary: #f4ede2;
   --text-secondary: #c9bcab;
-  --text-muted: #8e7f6f;
+  --text-muted: #938373;
   --gold-primary: #d4a843;
   --gold-light: #f0cf7b;
   --gold-bg: rgba(212, 168, 67, 0.14);
-  --crimson: #a8323b;
-  --crimson-light: #c94650;
-  --border-color: #362d26;
-  --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.35);
-  --shadow-hover: 0 10px 30px rgba(0, 0, 0, 0.55);
+  --gold-border: rgba(212, 168, 67, 0.36);
+  --crimson: #8f2630;
+  --crimson-hover: #a8303b;
+  --border-color: rgba(212, 168, 67, 0.16);
+  --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.38);
+  --shadow-hover: 0 16px 38px rgba(0, 0, 0, 0.55);
 }
 
 * {
@@ -40,15 +46,41 @@
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: var(--bg-primary);
   color: var(--text-primary);
   line-height: 1.6;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-h1, h2, h3, .font-display {
+/* Fundo sutil remetendo ao Vaticano em toda a página */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url('/assets/vatican-hero.jpg');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.055;
+  pointer-events: none;
+  z-index: -1;
+  filter: saturate(0.75);
+}
+
+[data-theme='dark'] body::before {
+  opacity: 0.08;
+  filter: saturate(0.6) brightness(0.7);
+}
+
+h1, h2, h3, h4, .font-display {
   font-family: 'Cinzel', Georgia, serif;
 }
 
@@ -56,10 +88,68 @@ h1, h2, h3, .font-display {
   font-family: 'Cormorant Garamond', Georgia, serif;
 }
 
+/* Botões refinados (destaque sutil, sem exagero) */
+.vf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-family: inherit;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.vf-btn:hover {
+  transform: translateY(-1px);
+}
+
+.vf-btn:active {
+  transform: translateY(0);
+}
+
+.vf-btn-primary {
+  background: linear-gradient(135deg, #c19437 0%, #9b701d 100%);
+  color: #fffdf9;
+  border: 1px solid rgba(242, 214, 141, 0.45);
+  box-shadow: 0 6px 18px rgba(155, 112, 29, 0.28);
+}
+
+.vf-btn-primary:hover {
+  box-shadow: 0 10px 24px rgba(155, 112, 29, 0.38);
+  filter: brightness(1.04);
+}
+
+.vf-btn-subtle {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.vf-btn-subtle:hover {
+  border-color: var(--gold-primary);
+  background: var(--gold-bg);
+}
+
+.vf-btn-header {
+  background: rgba(255, 255, 255, 0.07);
+  color: #f4ece0;
+  border: 1px solid rgba(231, 200, 115, 0.26);
+  backdrop-filter: blur(8px);
+}
+
+.vf-btn-header:hover {
+  background: rgba(212, 168, 67, 0.18);
+  border-color: rgba(231, 200, 115, 0.55);
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
-  height: 8px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: var(--bg-secondary);
@@ -70,14 +160,25 @@ h1, h2, h3, .font-display {
 }
 
 @keyframes pulseGold {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
 }
 
 .animate-pulse-gold {
   animation: pulseGold 1.8s infinite ease-in-out;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.chatbot-window {
+  animation: fadeUp 0.22s ease-out;
+}
+
+@media (max-width: 640px) {
+  body::before {
+    background-attachment: scroll;
+  }
 }
